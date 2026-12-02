@@ -145,8 +145,7 @@ export default function App() {
   }, [filteredAll]);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden text-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_40%,#FFFFFF_0%,#F8FAFC_45%,#E9EEF5_100%)]" />
+    <div className="relative w-screen h-screen overflow-hidden bg-[#f8fafc] text-slate-900">
       <GlobeCanvas
         ref={globeRef}
         countriesGeo={countriesGeo}
@@ -162,8 +161,8 @@ export default function App() {
 
       {geoLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <div className="hud-pill rounded-full px-5 py-3 text-sm text-slate-600 flex items-center gap-3">
-            <div className="w-4 h-4 rounded-full border-2 border-slate-200 border-t-blue-600 animate-spin" />
+          <div className="panel rounded-full px-5 py-3 text-sm text-slate-600 flex items-center gap-3">
+            <div className="w-4 h-4 rounded-full border-2 border-slate-200 border-t-slate-900 animate-spin" />
             Loading globe...
           </div>
         </div>

@@ -40,7 +40,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
       const lights = scene.children.filter((c) => c.isLight);
       lights.forEach((l) => {
         if (l.isAmbientLight) l.intensity = 0.95;
-        if (l.isDirectionalLight) { l.intensity = 0.55; l.position.set(1, 1, 1); }
+        if (l.isDirectionalLight) { l.intensity = 0.5; l.position.set(1, 1, 1); }
       });
     }
     const canvas = renderer?.domElement;
@@ -59,7 +59,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const g = globeEl.current;
     if (!g) return;
     const controls = g.controls();
-    controls.autoRotateSpeed = 0.35;
+    controls.autoRotateSpeed = 0.3;
     controls.enableZoom = true;
     controls.minDistance = 140;
     controls.maxDistance = 420;
@@ -96,20 +96,20 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const count = s?.count || 0;
     const selected = selectedCountry === code;
     const hovered = hoverCountry === code;
-    if (selected) return 'rgba(37, 99, 235, 0.10)';
-    if (hovered) return 'rgba(100, 116, 139, 0.08)';
-    if (count > 0) return 'rgba(255, 255, 255, 0.95)';
-    return 'rgba(248, 250, 252, 0.6)';
+    if (selected) return 'rgba(37, 99, 235, 0.12)';
+    if (hovered) return 'rgba(100, 116, 139, 0.1)';
+    if (count > 0) return 'rgba(255, 255, 255, 0.98)';
+    return 'rgba(248, 250, 252, 0.5)';
   };
 
-  const polygonSideColor = () => 'rgba(148,163,184,0.04)';
+  const polygonSideColor = () => 'rgba(148,163,184,0.05)';
 
   const polygonStrokeColor = (feat) => {
     const code = getCode(feat);
-    if (selectedCountry === code) return 'rgba(37, 99, 235, 0.8)';
-    if (hoverCountry === code) return 'rgba(100, 116, 139, 0.7)';
-    if ((stats[code]?.count || 0) > 0) return 'rgba(148, 163, 184, 0.65)';
-    return 'rgba(203, 213, 225, 0.45)';
+    if (selectedCountry === code) return 'rgba(37, 99, 235, 0.75)';
+    if (hoverCountry === code) return 'rgba(100, 116, 139, 0.65)';
+    if ((stats[code]?.count || 0) > 0) return 'rgba(148, 163, 184, 0.7)';
+    return 'rgba(203, 213, 225, 0.5)';
   };
 
   const polygonAltitude = (feat) => {
@@ -127,7 +127,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const targets = Object.entries(stats)
       .filter(([code, s]) => s.count > 0 && code !== homeCountry && COUNTRIES[code])
       .sort((a, b) => b[1].count - a[1].count)
-      .slice(0, 18);
+      .slice(0, 15);
     return targets.map(([code, s], i) => {
       const dst = COUNTRIES[code];
       const isActive = code === selectedCountry || code === hoverCountry;
@@ -135,7 +135,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
       return {
         startLat: src.capital[0], startLng: src.capital[1],
         endLat: dst.capital[0], endLng: dst.capital[1],
-        color: [hexToRgba(color, 0.0), hexToRgba(color, isActive ? 0.85 : 0.5)],
+        color: [hexToRgba(color, 0.0), hexToRgba(color, isActive ? 0.85 : 0.45)],
         stroke: isActive ? 0.45 : 0.35,
         dashTime: 2200 + (i * 200),
       };
@@ -157,7 +157,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     Object.entries(stats)
       .filter(([code, s]) => s.count > 0 && COUNTRIES[code])
       .sort((a, b) => b[1].count - a[1].count)
-      .slice(0, 6)
+      .slice(0, 5)
       .forEach(([code]) => add(code, 'hub'));
     return pts;
   }, [homeCountry, selectedCountry, hoverCountry, stats]);
@@ -196,7 +196,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     <div ref={containerRef} className="absolute inset-0 z-0" style={{ touchAction: 'none' }}>
       {contextLost && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 p-4">
-          <div className="hud-pill rounded-2xl px-5 py-4 max-w-md text-center">
+          <div className="panel rounded-xl px-5 py-4 max-w-md text-center">
             <div className="text-amber-700 font-medium mb-1">3D globe paused</div>
             <div className="text-sm text-slate-600">WebGL context lost. Refresh to recover.</div>
           </div>
@@ -210,9 +210,9 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         backgroundColor="rgba(0,0,0,0)"
         showGlobe={true}
         showAtmosphere={true}
-        atmosphereColor="#60A5FA"
-        atmosphereAltitude={0.2}
-        globeMaterialProps={{ color: '#F4F7FB', emissive: '#FFFFFF', emissiveIntensity: 0.22, shininess: 0.35 }}
+        atmosphereColor="#93C5FD"
+        atmosphereAltitude={0.18}
+        globeMaterialProps={{ color: '#F4F7FB', emissive: '#FFFFFF', emissiveIntensity: 0.2, shininess: 0.35 }}
         polygonsData={countriesGeo}
         polygonAltitude={polygonAltitude}
         polygonCapColor={polygonCapColor}
@@ -259,10 +259,10 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         labelIncludeDot={false}
       />
       {tooltip && tooltip.count > 0 && !selectedCountry && (
-        <div className="pointer-events-none absolute z-30 px-3.5 py-1.5 rounded-full hud-pill text-xs flex items-center gap-2" style={{ left: '50%', top: 96, transform: 'translateX(-50%)' }}>
+        <div className="pointer-events-none absolute z-30 panel px-3.5 py-1.5 rounded text-xs flex items-center gap-2" style={{ left: '50%', top: 96, transform: 'translateX(-50%)' }}>
           <span className="font-medium text-slate-900">{tooltip.flag} {tooltip.name}</span>
           <span className="text-slate-300">·</span>
-          <span className="text-slate-500 tabular-nums">{tooltip.count} open</span>
+          <span className="text-slate-600 tabular-nums">{tooltip.count} open</span>
         </div>
       )}
     </div>

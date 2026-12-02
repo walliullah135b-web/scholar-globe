@@ -17,12 +17,12 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
   const statusText = status === 'Closing Soon' ? 'text-amber-600' : status === 'Closed' ? 'text-slate-400' : 'text-emerald-600';
 
   return (
-    <div className={`${!isLast ? 'border-b border-slate-200/80' : ''}`}>
-      <div className="px-6 py-4 hover:bg-slate-50/40 transition-colors">
+    <div className={`${!isLast ? 'border-b border-slate-200' : ''}`}>
+      <div className="px-6 py-4 hover:bg-slate-50 transition-colors">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <h3 className="text-[15px] font-semibold text-slate-900 leading-snug tracking-tight truncate">{s.title}</h3>
-            <div className="mt-1 flex items-center gap-1.5 text-[13px] text-slate-500">
+            <div className="mt-1 flex items-center gap-1.5 text-[13px] text-slate-600">
               <span className="truncate">{s.provider}</span>
               <span className="text-slate-300">·</span>
               <span className={`inline-flex items-center gap-1 shrink-0 tabular-nums ${statusText}`}>
@@ -33,31 +33,31 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
           </div>
           <button
             onClick={onSaveToTracker}
-            className={`shrink-0 p-1.5 -mr-1.5 rounded-md transition ${trackerEntry ? 'text-blue-600' : 'text-slate-300 hover:text-slate-600'}`}
+            className={`shrink-0 p-1.5 -mr-1.5 rounded transition ${trackerEntry ? 'text-blue-700' : 'text-slate-400 hover:text-slate-700'}`}
             aria-label={trackerEntry ? 'Saved' : 'Save'}
           >
             <Bookmark size={16} fill={trackerEntry ? 'currentColor' : 'none'} />
           </button>
         </div>
 
-        <div className="mt-2 text-[13px] font-medium text-blue-600 tracking-tight">
+        <div className="mt-2 text-[13px] font-medium text-blue-700 tracking-tight">
           {fundingText}
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500">
+          <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-600">
             {s.degreeLevels.slice(0, 2).map((d) => (
-              <span key={d} className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">{d}</span>
+              <span key={d} className="px-2 py-0.5 rounded border border-slate-200 bg-white">{d}</span>
             ))}
-            {s.ieltsWaiver && <span className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">IELTS Waived</span>}
-            {!s.appFee && <span className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">No Fee</span>}
-            {profileActive && eligibility.eligible && <span className="px-2 py-0.5 rounded-full text-emerald-700 bg-emerald-50 border border-emerald-100 tabular-nums">{match}% match</span>}
+            {s.ieltsWaiver && <span className="px-2 py-0.5 rounded border border-slate-200 bg-white">IELTS Waived</span>}
+            {!s.appFee && <span className="px-2 py-0.5 rounded border border-slate-200 bg-white">No Fee</span>}
+            {profileActive && eligibility.eligible && <span className="px-2 py-0.5 rounded text-emerald-700 bg-emerald-50 border border-emerald-100 tabular-nums">{match}% match</span>}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onToggleCompare}
               disabled={compareDisabled}
-              className={`text-[11px] py-1 rounded transition ${compared ? 'text-blue-600 font-medium' : 'text-slate-400 hover:text-slate-700'} disabled:opacity-30`}
+              className={`text-[11px] py-1 rounded transition ${compared ? 'text-blue-700 font-medium' : 'text-slate-500 hover:text-slate-700'} disabled:opacity-30`}
             >
               {compared ? 'Comparing' : 'Compare'}
             </button>
@@ -69,8 +69,8 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
       </div>
 
       {open && (
-        <div className="px-6 pb-5 -mt-1 animate-fade-in">
-          <div className="pt-3 border-t border-slate-200/70 space-y-3 text-[13px]">
+        <div className="px-6 pb-5 animate-fade-in">
+          <div className="pt-3 border-t border-slate-200 space-y-3 text-[13px]">
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <Detail label="Deadline" value={formatDate(s.deadline)} />
               <Detail label="Net cost/yr" value={net === 0 ? '$0 (covered)' : formatCurrency(net)} />
@@ -78,11 +78,11 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
               <Detail label="GPA" value={`${s.gpaMin}%+`} />
             </div>
             <div className="flex items-center gap-2 pt-1">
-              <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium text-xs">
+              <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-800 font-medium text-xs">
                 Official application <ArrowUpRight size={13} />
               </a>
               <span className="text-slate-300">·</span>
-              <span className="text-xs text-slate-400">{country.name}</span>
+              <span className="text-xs text-slate-500">{country.name}</span>
             </div>
           </div>
         </div>
