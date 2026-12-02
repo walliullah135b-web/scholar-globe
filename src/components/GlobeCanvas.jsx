@@ -35,6 +35,14 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     if (!g) return;
     const renderer = g.renderer?.();
     if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = g.scene?.();
+    if (scene) {
+      const lights = scene.children.filter((c) => c.isLight);
+      lights.forEach((l) => {
+        if (l.isAmbientLight) l.intensity = 0.95;
+        if (l.isDirectionalLight) { l.intensity = 0.55; l.position.set(1, 1, 1); }
+      });
+    }
     const canvas = renderer?.domElement;
     if (!canvas) return;
     const onLost = (e) => { e.preventDefault(); setContextLost(true); };
@@ -82,44 +90,34 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     return p.ISO_A3_EH && p.ISO_A3_EH !== '-99' ? p.ISO_A3_EH : feat?.id;
   };
 
-  const maxCount = useMemo(() => Math.max(1, ...Object.values(stats).map((s) => s.count || 0)), [stats]);
-
   const polygonCapColor = (feat) => {
     const code = getCode(feat);
     const s = stats[code];
     const count = s?.count || 0;
     const selected = selectedCountry === code;
     const hovered = hoverCountry === code;
-
-    if (selected) return 'rgba(37, 99, 235, 0.12)';
-    if (hovered && count > 0) return 'rgba(37, 99, 235, 0.08)';
-    if (hovered) return 'rgba(148, 163, 184, 0.1)';
-    if (count > 0) {
-      const intensity = 0.015 + (count / maxCount) * 0.055;
-      return `rgba(37, 99, 235, ${intensity})`;
-    }
-    return 'rgba(255, 255, 255, 0)';
+    if (selected) return 'rgba(37, 99, 235, 0.10)';
+    if (hovered) return 'rgba(100, 116, 139, 0.08)';
+    if (count > 0) return 'rgba(255, 255, 255, 0.95)';
+    return 'rgba(248, 250, 252, 0.6)';
   };
 
-  const polygonSideColor = (feat) => {
-    const code = getCode(feat);
-    return (stats[code]?.count || 0) > 0 ? 'rgba(37,99,235,0.06)' : 'rgba(148,163,184,0.04)';
-  };
+  const polygonSideColor = () => 'rgba(148,163,184,0.04)';
 
   const polygonStrokeColor = (feat) => {
     const code = getCode(feat);
-    if (selectedCountry === code) return 'rgba(37, 99, 235, 0.75)';
-    if (hoverCountry === code) return 'rgba(71, 85, 105, 0.55)';
-    if ((stats[code]?.count || 0) > 0) return 'rgba(148, 163, 184, 0.55)';
-    return 'rgba(203, 213, 225, 0.5)';
+    if (selectedCountry === code) return 'rgba(37, 99, 235, 0.8)';
+    if (hoverCountry === code) return 'rgba(100, 116, 139, 0.7)';
+    if ((stats[code]?.count || 0) > 0) return 'rgba(148, 163, 184, 0.65)';
+    return 'rgba(203, 213, 225, 0.45)';
   };
 
   const polygonAltitude = (feat) => {
     const code = getCode(feat);
     const count = stats[code]?.count || 0;
-    const base = count > 0 ? 0.004 + (count / maxCount) * 0.008 : 0.0025;
-    if (selectedCountry === code) return base + 0.012;
-    if (hoverCountry === code) return base + 0.006;
+    const base = count > 0 ? 0.004 : 0.0025;
+    if (selectedCountry === code) return base + 0.01;
+    if (hoverCountry === code) return base + 0.005;
     return base;
   };
 
@@ -137,9 +135,9 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
       return {
         startLat: src.capital[0], startLng: src.capital[1],
         endLat: dst.capital[0], endLng: dst.capital[1],
-        color: [hexToRgba(color, 0.05), hexToRgba(color, isActive ? 0.9 : 0.45)],
-        stroke: isActive ? 0.55 : 0.28,
-        dashTime: 2200 + (i * 150),
+        color: [hexToRgba(color, 0.0), hexToRgba(color, isActive ? 0.85 : 0.5)],
+        stroke: isActive ? 0.45 : 0.35,
+        dashTime: 2200 + (i * 200),
       };
     });
   }, [homeCountry, stats, selectedCountry, hoverCountry, filters.mode]);
@@ -159,7 +157,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     Object.entries(stats)
       .filter(([code, s]) => s.count > 0 && COUNTRIES[code])
       .sort((a, b) => b[1].count - a[1].count)
-      .slice(0, 8)
+      .slice(0, 6)
       .forEach(([code]) => add(code, 'hub'));
     return pts;
   }, [homeCountry, selectedCountry, hoverCountry, stats]);
@@ -167,7 +165,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
   const ringsData = useMemo(() => {
     return pointsData
       .filter((p) => p.type === 'home' || p.type === 'selected' || p.count > 0)
-      .map((p) => ({ ...p, maxR: p.type === 'home' ? 3.5 : p.type === 'selected' ? 3.2 : 2.2 }));
+      .map((p) => ({ ...p, maxR: p.type === 'home' ? 3.0 : p.type === 'selected' ? 2.8 : 2.0 }));
   }, [pointsData]);
 
   const onPolygonClick = (feat) => {
@@ -210,13 +208,11 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         height={size.h}
         rendererConfig={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl="//unpkg.com/three-globe/example/img/earth-day.jpg"
-        bumpImageUrl={null}
         showGlobe={true}
         showAtmosphere={true}
-        atmosphereColor="#93C5FD"
-        atmosphereAltitude={0.18}
-        globeMaterialProps={{ color: '#F1F5F9', emissive: '#E2E8F0', emissiveIntensity: 0.08, shininess: 0.7 }}
+        atmosphereColor="#60A5FA"
+        atmosphereAltitude={0.2}
+        globeMaterialProps={{ color: '#F4F7FB', emissive: '#FFFFFF', emissiveIntensity: 0.22, shininess: 0.35 }}
         polygonsData={countriesGeo}
         polygonAltitude={polygonAltitude}
         polygonCapColor={polygonCapColor}
@@ -229,43 +225,44 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         arcsData={arcsData}
         arcColor="color"
         arcDashLength={0.35}
-        arcDashGap={1.2}
+        arcDashGap={0.65}
         arcDashInitialGap={() => Math.random()}
         arcDashAnimateTime="dashTime"
         arcStroke="stroke"
-        arcAltitudeAutoScale={0.35}
+        arcAltitudeAutoScale={0.45}
         pointsData={pointsData}
         pointLat="lat"
         pointLng="lng"
         pointColor={(p) => p.type === 'home' ? '#0F172A' : p.type === 'selected' ? '#2563EB' : '#059669'}
-        pointAltitude={0.015}
-        pointRadius={(p) => p.type === 'home' ? 0.5 : p.type === 'selected' ? 0.45 : 0.28}
+        pointAltitude={0.012}
+        pointRadius={(p) => p.type === 'home' ? 0.35 : p.type === 'selected' ? 0.32 : 0.2}
         pointLabel={() => ''}
         ringsData={ringsData}
         ringLat="lat"
         ringLng="lng"
         ringColor={(p) => (t) => {
           const c = p.type === 'home' ? '15,23,42' : p.type === 'selected' ? '37,99,235' : '5,150,105';
-          return `rgba(${c},${Math.max(0, 0.45 - t * 0.5)})`;
+          return `rgba(${c},${Math.max(0, 0.35 - t * 0.4)})`;
         }}
         ringMaxRadius="maxR"
-        ringPropagationSpeed={1.8}
-        ringRepeatPeriod={1800}
+        ringPropagationSpeed={1.6}
+        ringRepeatPeriod={2000}
         labelsData={pointsData.filter((p) => p.type === 'home' || p.type === 'selected' || p.type === 'hover')}
         labelLat="lat"
         labelLng="lng"
         labelText={(p) => `${p.flag} ${p.name}${p.count ? ` · ${p.count}` : ''}`}
-        labelSize={1.15}
+        labelSize={0.95}
         labelDotRadius={0}
         labelColor={() => 'rgba(15,23,42,0.85)'}
-        labelAltitude={0.025}
+        labelAltitude={0.022}
         labelResolution={2}
+        labelIncludeDot={false}
       />
-      {tooltip && tooltip.count > 0 && (
-        <div className="pointer-events-none absolute z-30 px-3 py-2 rounded-full hud-pill text-xs flex items-center gap-2" style={{ left: '50%', top: 96, transform: 'translateX(-50%)' }}>
+      {tooltip && tooltip.count > 0 && !selectedCountry && (
+        <div className="pointer-events-none absolute z-30 px-3.5 py-1.5 rounded-full hud-pill text-xs flex items-center gap-2" style={{ left: '50%', top: 96, transform: 'translateX(-50%)' }}>
           <span className="font-medium text-slate-900">{tooltip.flag} {tooltip.name}</span>
-          <span className="text-slate-400">·</span>
-          <span className="text-slate-600 tabular-nums">{tooltip.count} scholarship{tooltip.count === 1 ? '' : 's'}</span>
+          <span className="text-slate-300">·</span>
+          <span className="text-slate-500 tabular-nums">{tooltip.count} open</span>
         </div>
       )}
     </div>

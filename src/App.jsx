@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GlobeCanvas from './components/GlobeCanvas';
 import TopNav from './components/TopNav';
-import FilterBar from './components/FilterBar';
 import CountryDrawer from './components/CountryDrawer';
 import ProfileModal from './components/ProfileModal';
 import CompareModal from './components/CompareModal';
 import TrackerDrawer from './components/TrackerDrawer';
-import GlobeControls from './components/GlobeControls';
 import HeroOverlay from './components/HeroOverlay';
 import { SCHOLARSHIPS } from './data/scholarships';
 import { COUNTRIES } from './data/countries';
@@ -75,18 +73,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onZoom = (e) => {
-      const g = globeRef.current;
-      if (!g?.pointOfView) return;
-      const pov = g.pointOfView();
-      const delta = e.detail * 0.3;
-      g.pointOfView({ ...pov, altitude: Math.max(1.2, Math.min(4, pov.altitude + delta)) }, 300);
-    };
-    window.addEventListener('sg-zoom', onZoom);
-    return () => window.removeEventListener('sg-zoom', onZoom);
-  }, []);
-
-  useEffect(() => {
     const p = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {
       const def = defaultFilters[k];
@@ -143,7 +129,6 @@ export default function App() {
     setTracker((t) => { const n = { ...t }; delete n[id]; return n; });
   }, [setTracker]);
 
-  const resetCamera = useCallback(() => { globeRef.current?.pointOfView({ lat: 24, lng: 8, altitude: 2.25 }, 900); }, []);
   const handleReset = useCallback(() => {
     setFilters({ ...defaultFilters });
     setSelectedCountry('');
@@ -153,13 +138,6 @@ export default function App() {
     setHeroOpen(false);
     try { sessionStorage.setItem('sg_hero_dismissed', '1'); } catch {}
   }, []);
-  const handlePreset = useCallback((preset) => {
-    setFilters(() => ({ ...defaultFilters, ...preset.apply }));
-    setSelectedCountry('');
-    setDrawerOpen(false);
-    dismissHero();
-    if (preset.focus) setTimeout(() => globeRef.current?.pointOfView(preset.focus, 1100), 80);
-  }, [dismissHero]);
 
   const totalFunding = useMemo(() => {
     const sum = filteredAll.reduce((a, s) => a + (Number(s.fundingValue) || 0), 0);
@@ -167,7 +145,7 @@ export default function App() {
   }, [filteredAll]);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
+    <div className="relative w-screen h-screen overflow-hidden text-slate-900">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_40%,#FFFFFF_0%,#F8FAFC_45%,#E9EEF5_100%)]" />
       <GlobeCanvas
         ref={globeRef}
@@ -195,22 +173,14 @@ export default function App() {
         filters={filters}
         onSearch={handleSearch}
         onQueryChange={(q) => updateFilter({ q })}
-        onOpenProfile={() => setProfileOpen(true)}
+        onFilterChange={updateFilter}
+        onReset={handleReset}
         onOpenTracker={() => setTrackerOpen(true)}
         onOpenCompare={() => setCompareOpen(true)}
-        onOpenHelp={() => setHeroOpen(true)}
         compareCount={compareIds.length}
         trackerCount={trackerItems.length}
-        profile={profile}
         totalCount={filteredAll.length}
         totalFunding={totalFunding}
-      />
-
-      <FilterBar filters={filters} onChange={updateFilter} onReset={handleReset} />
-
-      <GlobeControls
-        onResetCamera={resetCamera}
-        onPreset={handlePreset}
       />
 
       <CountryDrawer
@@ -228,7 +198,7 @@ export default function App() {
       <ProfileModal open={profileOpen} profile={profile} onClose={() => setProfileOpen(false)} onSave={(p) => { setProfile(p); setProfileOpen(false); }} />
       <CompareModal open={compareOpen} items={compareItems} profile={profile} onClose={() => setCompareOpen(false)} onRemove={(id) => setCompareIds((ids) => ids.filter((x) => x !== id))} />
       <TrackerDrawer open={trackerOpen} items={trackerItems} onClose={() => setTrackerOpen(false)} onUpdate={updateTracker} onRemove={removeTracker} />
-      <HeroOverlay open={heroOpen} onClose={dismissHero} onPreset={handlePreset} profile={profile} onProfileChange={setProfile} />
+      <HeroOverlay open={heroOpen} onClose={dismissHero} profile={profile} onProfileChange={setProfile} />
     </div>
   );
 }

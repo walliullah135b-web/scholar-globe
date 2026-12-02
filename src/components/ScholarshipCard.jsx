@@ -17,14 +17,12 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
   const statusText = status === 'Closing Soon' ? 'text-amber-600' : status === 'Closed' ? 'text-slate-400' : 'text-emerald-600';
 
   return (
-    <div className={`${!isLast ? 'border-b border-slate-200/70' : ''}`}>
-      <div className="px-5 py-4 hover:bg-slate-50/50 transition-colors group">
+    <div className={`${!isLast ? 'border-b border-slate-200/80' : ''}`}>
+      <div className="px-6 py-4 hover:bg-slate-50/40 transition-colors">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 mb-0.5">
-              <h3 className="text-[15px] font-semibold text-slate-900 leading-snug truncate">{s.title}</h3>
-            </div>
-            <div className="flex items-center gap-1.5 text-[13px] text-slate-500">
+            <h3 className="text-[15px] font-semibold text-slate-900 leading-snug tracking-tight truncate">{s.title}</h3>
+            <div className="mt-1 flex items-center gap-1.5 text-[13px] text-slate-500">
               <span className="truncate">{s.provider}</span>
               <span className="text-slate-300">·</span>
               <span className={`inline-flex items-center gap-1 shrink-0 tabular-nums ${statusText}`}>
@@ -42,28 +40,28 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
           </button>
         </div>
 
-        <div className="mt-2 text-[13px] font-medium text-blue-600">
+        <div className="mt-2 text-[13px] font-medium text-blue-600 tracking-tight">
           {fundingText}
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500">
             {s.degreeLevels.slice(0, 2).map((d) => (
-              <span key={d} className="px-2 py-0.5 rounded text-[11px] text-slate-500 bg-slate-100/80">{d}</span>
+              <span key={d} className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">{d}</span>
             ))}
-            {s.ieltsWaiver && <span className="px-2 py-0.5 rounded text-[11px] text-slate-500 bg-slate-100/80">IELTS Waived</span>}
-            {!s.appFee && <span className="px-2 py-0.5 rounded text-[11px] text-slate-500 bg-slate-100/80">No Fee</span>}
-            {profileActive && eligibility.eligible && <span className="px-2 py-0.5 rounded text-[11px] text-emerald-700 bg-emerald-50 tabular-nums">{match}% match</span>}
+            {s.ieltsWaiver && <span className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">IELTS Waived</span>}
+            {!s.appFee && <span className="px-2 py-0.5 rounded-full border border-slate-200/80 bg-white/70">No Fee</span>}
+            {profileActive && eligibility.eligible && <span className="px-2 py-0.5 rounded-full text-emerald-700 bg-emerald-50 border border-emerald-100 tabular-nums">{match}% match</span>}
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onToggleCompare}
               disabled={compareDisabled}
-              className={`text-[11px] px-2 py-1 rounded transition ${compared ? 'text-blue-600 font-medium' : 'text-slate-400 hover:text-slate-600'} disabled:opacity-30`}
+              className={`text-[11px] py-1 rounded transition ${compared ? 'text-blue-600 font-medium' : 'text-slate-400 hover:text-slate-700'} disabled:opacity-30`}
             >
               {compared ? 'Comparing' : 'Compare'}
             </button>
-            <button onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-0.5 text-[11px] text-slate-400 hover:text-slate-700 px-1.5 py-1 rounded transition">
+            <button onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-0.5 text-[11px] text-slate-500 hover:text-slate-900 py-1 rounded transition">
               Details <ChevronDown size={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
           </div>
@@ -71,9 +69,9 @@ export default function ScholarshipCard({ scholarship: s, profile, trackerEntry,
       </div>
 
       {open && (
-        <div className="px-5 pb-4 -mt-1 animate-fade-in">
-          <div className="bg-slate-50/70 rounded-xl p-3.5 space-y-3 text-[13px]">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div className="px-6 pb-5 -mt-1 animate-fade-in">
+          <div className="pt-3 border-t border-slate-200/70 space-y-3 text-[13px]">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <Detail label="Deadline" value={formatDate(s.deadline)} />
               <Detail label="Net cost/yr" value={net === 0 ? '$0 (covered)' : formatCurrency(net)} />
               <Detail label="Language" value={s.ieltsWaiver ? 'IELTS waiver possible' : 'IELTS/TOEFL required'} />
