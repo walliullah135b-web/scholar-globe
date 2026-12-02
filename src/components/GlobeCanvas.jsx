@@ -2,8 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import Globe from 'react-globe.gl';
 import { COUNTRIES } from '../data/countries';
 
-const GLOBE_IMAGE = '//unpkg.com/three-globe/example/img/earth-night.jpg';
-const BG_IMAGE = '//unpkg.com/three-globe/example/img/night-sky.png';
+const GLOBE_IMAGE = '//unpkg.com/three-globe/example/img/earth-day.jpg';
 
 function hexToRgba(hex, a) {
   const h = hex.replace('#', '');
@@ -37,9 +36,7 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const g = globeEl.current;
     if (!g) return;
     const renderer = g.renderer?.();
-    if (renderer?.setPixelRatio) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    }
+    if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const canvas = renderer?.domElement;
     if (!canvas) return;
     const onLost = (e) => { e.preventDefault(); setContextLost(true); };
@@ -56,11 +53,11 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const g = globeEl.current;
     if (!g) return;
     const controls = g.controls();
-    controls.autoRotateSpeed = 0.5;
+    controls.autoRotateSpeed = 0.45;
     controls.enableZoom = true;
     controls.minDistance = 140;
     controls.maxDistance = 420;
-    g.pointOfView({ lat: 20, lng: 0, altitude: 2.2 }, 0);
+    g.pointOfView({ lat: 22, lng: 10, altitude: 2.2 }, 0);
   }, []);
 
   useEffect(() => {
@@ -87,8 +84,6 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     return p.ISO_A3_EH && p.ISO_A3_EH !== '-99' ? p.ISO_A3_EH : feat?.id;
   };
 
-  const polygons = useMemo(() => countriesGeo, [countriesGeo]);
-
   const maxCount = useMemo(() => Math.max(1, ...Object.values(stats).map((s) => s.count || 0)), [stats]);
 
   const polygonCapColor = (feat) => {
@@ -99,42 +94,38 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const hovered = hoverCountry === code;
 
     if (filters.mode === 'Deadline Radar') {
-      if (count > 0 && s.closingSoon) return hexToRgba(hovered || selected ? '#FBBF24' : '#F59E0B', selected ? 0.95 : 0.72);
-      if (count > 0) return hexToRgba('#10B981', selected ? 0.75 : hovered ? 0.55 : 0.32);
-      return hexToRgba('#1E293B', hovered ? 0.9 : 0.72);
+      if (count > 0 && s.closingSoon) return hexToRgba(hovered || selected ? '#F59E0B' : '#D97706', selected ? 0.9 : 0.72);
+      if (count > 0) return hexToRgba('#64748B', selected ? 0.45 : hovered ? 0.35 : 0.22);
+      return hexToRgba('#E2E8F0', hovered ? 0.85 : 0.55);
     }
 
     if (filters.mode === 'Funding Surplus') {
       if (count > 0) {
         const avg = s.avgSurplus;
-        const color = avg >= 5000 ? '#10B981' : avg >= 0 ? '#06B6D4' : '#F59E0B';
-        return hexToRgba(color, selected ? 0.9 : hovered ? 0.7 : 0.45);
+        const color = avg >= 5000 ? '#047857' : avg >= 0 ? '#1D4ED8' : '#B45309';
+        return hexToRgba(color, selected ? 0.82 : hovered ? 0.62 : 0.42);
       }
-      return hexToRgba('#1E293B', hovered ? 0.9 : 0.72);
+      return hexToRgba('#E2E8F0', hovered ? 0.85 : 0.55);
     }
 
-    // Scholarship Count
     if (count > 0) {
-      const intensity = 0.25 + (count / maxCount) * 0.65;
-      return hexToRgba(selected ? '#34D399' : '#10B981', selected ? 0.95 : hovered ? Math.min(0.95, intensity + 0.2) : intensity);
+      const intensity = 0.18 + (count / maxCount) * 0.52;
+      return hexToRgba(selected ? '#1E40AF' : '#1D4ED8', selected ? 0.82 : hovered ? Math.min(0.8, intensity + 0.18) : intensity);
     }
-    return hexToRgba('#1E293B', hovered ? 0.88 : 0.7);
+    return hexToRgba('#F1F5F9', hovered ? 0.95 : 0.72);
   };
 
   const polygonSideColor = (feat) => {
     const code = getCode(feat);
-    const count = stats[code]?.count || 0;
-    if (count > 0) return 'rgba(16,185,129,0.25)';
-    return 'rgba(30,41,59,0.35)';
+    return (stats[code]?.count || 0) > 0 ? 'rgba(29,78,216,0.18)' : 'rgba(148,163,184,0.15)';
   };
 
   const polygonAltitude = (feat) => {
     const code = getCode(feat);
-    const s = stats[code];
-    const count = s?.count || 0;
-    const base = count > 0 ? 0.012 + (count / maxCount) * 0.03 : 0.006;
-    if (selectedCountry === code) return base + 0.018;
-    if (hoverCountry === code) return base + 0.01;
+    const count = stats[code]?.count || 0;
+    const base = count > 0 ? 0.008 + (count / maxCount) * 0.024 : 0.004;
+    if (selectedCountry === code) return base + 0.016;
+    if (hoverCountry === code) return base + 0.008;
     return base;
   };
 
@@ -142,26 +133,21 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     if (filters.mode !== 'Deadline Radar') return [];
     return Object.entries(stats)
       .filter(([code, s]) => s.count > 0 && s.closingSoon && COUNTRIES[code])
-      .map(([code]) => {
-        const c = COUNTRIES[code];
-        return { lat: c.lat, lng: c.lng, color: '#F59E0B', code };
-      });
+      .map(([code]) => ({ lat: COUNTRIES[code].lat, lng: COUNTRIES[code].lng, code }));
   }, [stats, filters.mode]);
 
   const arcsData = useMemo(() => {
     if (!homeCountry || !COUNTRIES[homeCountry]) return [];
-    const target = activeTargetCode(hoverCountry, selectedCountry);
+    const target = hoverCountry || selectedCountry;
     if (!target || !COUNTRIES[target] || target === homeCountry) return [];
     const src = COUNTRIES[homeCountry];
     const dst = COUNTRIES[target];
     return [{
       startLat: src.capital[0], startLng: src.capital[1],
       endLat: dst.capital[0], endLng: dst.capital[1],
-      color: ['rgba(16,185,129,0.15)', 'rgba(6,182,212,0.9)'],
+      color: ['rgba(29,78,216,0.15)', 'rgba(217,119,6,0.9)'],
     }];
   }, [homeCountry, hoverCountry, selectedCountry]);
-
-  function activeTargetCode(hover, selected) { return hover || selected || ''; }
 
   const onPolygonClick = (feat) => {
     const code = getCode(feat);
@@ -184,17 +170,16 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
     const c = COUNTRIES[code];
     const s = stats[code];
     if (!c) return null;
-    const top = s?.scholarships?.[0];
-    return { ...c, count: s?.count || 0, top: top ? top.funding : null };
+    return { ...c, count: s?.count || 0, top: s?.scholarships?.[0]?.funding || null };
   })() : null;
 
   return (
     <div ref={containerRef} className="absolute inset-0 z-0" style={{ touchAction: 'none' }}>
       {contextLost && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#090D16]/75 p-4">
-          <div className="glass rounded-2xl px-5 py-4 max-w-md text-center">
-            <div className="text-amber-300 font-medium mb-1">3D globe paused</div>
-            <div className="text-sm text-slate-300">Your device lost the WebGL context. Try refreshing the page, or close other GPU-heavy tabs to recover.</div>
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 p-4">
+          <div className="panel rounded-2xl px-5 py-4 max-w-md text-center">
+            <div className="text-amber-700 font-medium mb-1">3D globe paused</div>
+            <div className="text-sm text-slate-600">Your device lost the WebGL context. Refresh the page or close other GPU-heavy tabs.</div>
           </div>
         </div>
       )}
@@ -204,17 +189,16 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         height={size.h}
         rendererConfig={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         globeImageUrl={GLOBE_IMAGE}
-        backgroundImageUrl={BG_IMAGE}
-        backgroundColor="#090D16"
-        polygonsData={polygons}
+        backgroundColor="rgba(0,0,0,0)"
+        polygonsData={countriesGeo}
         polygonAltitude={polygonAltitude}
         polygonCapColor={polygonCapColor}
         polygonSideColor={polygonSideColor}
         polygonStrokeColor={(f) => {
           const code = getCode(f);
-          if (selectedCountry === code) return 'rgba(52,211,153,0.95)';
-          if (hoverCountry === code) return 'rgba(148,163,184,0.8)';
-          return 'rgba(255,255,255,0.08)';
+          if (selectedCountry === code) return 'rgba(30,64,175,0.95)';
+          if (hoverCountry === code) return 'rgba(71,85,105,0.8)';
+          return 'rgba(148,163,184,0.45)';
         }}
         polygonLabel={() => ''}
         onPolygonClick={onPolygonClick}
@@ -225,22 +209,22 @@ const GlobeCanvas = forwardRef(function GlobeCanvas({
         arcDashLength={0.45}
         arcDashGap={0.2}
         arcDashAnimateTime={1800}
-        arcStroke={0.55}
+        arcStroke={0.6}
         arcAltitude={0.22}
         ringsData={radarRings}
         ringLat="lat"
         ringLng="lng"
-        ringColor={() => (t) => `rgba(245,158,11,${Math.max(0, 0.65 - t)})`}
+        ringColor={() => (t) => `rgba(217,119,6,${Math.max(0, 0.55 - t)})`}
         ringMaxRadius={4}
         ringPropagationSpeed={2.2}
         ringRepeatPeriod={1400}
-        atmosphereColor="#10B981"
-        atmosphereAltitude={0.18}
+        atmosphereColor="#93C5FD"
+        atmosphereAltitude={0.16}
       />
       {tooltip && (
-        <div className="pointer-events-none absolute z-30 px-3 py-2 rounded-lg glass text-xs" style={{ left: '50%', top: 110, transform: 'translateX(-50%)' }}>
-          <div className="font-semibold text-slate-100">{tooltip.flag} {tooltip.name}</div>
-          <div className="text-slate-300">{tooltip.count} Scholarship{tooltip.count === 1 ? '' : 's'}{tooltip.top ? ` • Up to ${tooltip.top}` : ''}</div>
+        <div className="pointer-events-none absolute z-30 px-3 py-2 rounded-lg panel text-xs" style={{ left: '50%', top: 112, transform: 'translateX(-50%)' }}>
+          <div className="font-semibold text-slate-900">{tooltip.flag} {tooltip.name}</div>
+          <div className="text-slate-600 tabular-nums">{tooltip.count} scholarship{tooltip.count === 1 ? '' : 's'}{tooltip.top ? ` • ${tooltip.top}` : ''}</div>
         </div>
       )}
     </div>

@@ -14,14 +14,14 @@ function ProfileModalInner({ profile, onClose, onSave }) {
   const [draft, setDraft] = useState(profile);
   const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/45" onClick={onClose}>
-      <div className="glass rounded-2xl w-full max-w-xl max-h-[90vh] overflow-auto scrollbar-thin animate-slide-up" onClick={(e) => e.stopPropagation()}>
-        <div className="p-5 border-b border-white/10 flex items-start justify-between gap-4">
+    <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/15" onClick={onClose}>
+      <div className="panel rounded-2xl w-full max-w-xl max-h-[90vh] overflow-auto scrollbar-thin animate-slide-up" onClick={(e) => e.stopPropagation()}>
+        <div className="p-5 border-b border-slate-200 flex items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-lg font-semibold"><UserCircle2 size={20} className="text-emerald-400" /> My Eligibility Profile</div>
-            <p className="text-sm text-slate-400 mt-1">Personalize matches, eligibility badges, budget fit, and 3D flight arcs.</p>
+            <div className="flex items-center gap-2 text-lg font-semibold text-slate-900"><UserCircle2 size={20} className="text-blue-700" /> Eligibility Profile</div>
+            <p className="text-sm text-slate-500 mt-1">Personalize matches, eligibility signals, and budget fit.</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-slate-400"><X size={18} /></button>
+          <button onClick={onClose} className="p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500"><X size={18} /></button>
         </div>
         <div className="p-5 space-y-4">
           <Field label="Nationality / Home Country">
@@ -52,20 +52,20 @@ function ProfileModalInner({ profile, onClose, onSave }) {
               <input value={draft.budget} onChange={(e) => set('budget', e.target.value.replace(/[^0-9]/g, ''))} className="input" placeholder="e.g. 10000" inputMode="numeric" />
             </Field>
           </div>
-          <div className="text-xs text-slate-400 bg-white/[0.03] border border-white/8 rounded-lg p-3">
-            Match scores are estimates based on your profile and scholarship requirements. Always verify eligibility on the official portal.
+          <div className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">
+            Match scores are estimates. Always verify requirements on the official scholarship portal.
           </div>
         </div>
-        <div className="p-5 border-t border-white/10 flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 rounded-xl border border-white/10 text-slate-300 hover:bg-white/5 text-sm">Cancel</button>
-          <button onClick={() => onSave(draft)} className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/30 text-sm font-medium">Save Profile</button>
+        <div className="p-5 border-t border-slate-200 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm">Cancel</button>
+          <button onClick={() => onSave(draft)} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-blue-700 text-white hover:bg-blue-800 text-sm font-medium">Save Profile</button>
         </div>
       </div>
-      <style>{`.input{width:100%;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;border-radius:.75rem;padding:.625rem .75rem;font-size:.875rem;outline:none}.input:focus{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.25)} .input option{background:#0f172a;color:#e2e8f0}`}</style>
+      <style>{`.input{width:100%;background:#fff;border:1px solid #CBD5E1;color:#0F172A;border-radius:.75rem;padding:.625rem .75rem;min-height:44px;font-size:.875rem;outline:none}.input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)} .input option{background:#fff;color:#0F172A}`}</style>
     </div>
   );
 }
 
 function Field({ label, children }) {
-  return <label className="block"><div className="text-sm text-slate-300 mb-1.5">{label}</div>{children}</label>;
+  return <label className="block"><div className="text-sm text-slate-700 mb-1.5">{label}</div>{children}</label>;
 }

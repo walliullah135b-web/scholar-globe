@@ -179,8 +179,8 @@ export default function App() {
   const activeCountryCode = selectedCountry || hoverCountry;
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#090D16] text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.08),_transparent_45%),radial-gradient(ellipse_at_bottom,_rgba(6,182,212,0.08),_transparent_40%)]" />
+    <div className="relative w-screen h-screen overflow-hidden bg-[#F4F7FB] text-slate-900">
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F8FAFC_0%,#EEF2F6_100%)]" />
       <GlobeCanvas
         ref={globeRef}
         countriesGeo={countriesGeo}
@@ -196,9 +196,9 @@ export default function App() {
 
       {geoLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <div className="glass rounded-2xl px-6 py-4 text-sm text-slate-300 flex items-center gap-3">
-            <div className="w-5 h-5 rounded-full border-2 border-emerald-400/30 border-t-emerald-400 animate-spin" />
-            Initializing globe polygons...
+          <div className="panel rounded-2xl px-6 py-4 text-sm text-slate-600 flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full border-2 border-slate-200 border-t-blue-700 animate-spin" />
+            Loading globe...
           </div>
         </div>
       )}
@@ -226,11 +226,11 @@ export default function App() {
         onModeChange={(mode) => updateFilter({ mode })}
       />
 
-      <div className="absolute bottom-6 right-6 z-20 hidden lg:block glass rounded-xl px-4 py-3 text-xs text-slate-300 max-w-xs">
-        <div className="font-medium text-slate-100 mb-1">Live view</div>
-        <div>{filteredAll.length} matching scholarships across {Object.values(stats).filter((s) => s.count > 0).length} countries.</div>
+      <div className="absolute bottom-6 right-6 z-20 hidden lg:block panel rounded-xl px-4 py-3 text-xs text-slate-600 max-w-xs">
+        <div className="font-medium text-slate-900 mb-1">Live view</div>
+        <div className="tabular-nums">{filteredAll.length} matching scholarships across {Object.values(stats).filter((s) => s.count > 0).length} countries.</div>
         {activeCountryCode && COUNTRIES[activeCountryCode] && (
-          <div className="mt-1 text-emerald-300">{COUNTRIES[activeCountryCode].flag} {COUNTRIES[activeCountryCode].name}</div>
+          <div className="mt-1 text-blue-700 font-medium">{COUNTRIES[activeCountryCode].flag} {COUNTRIES[activeCountryCode].name}</div>
         )}
       </div>
 
