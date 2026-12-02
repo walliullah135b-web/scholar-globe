@@ -1,34 +1,36 @@
-import { RotateCcw, Pause, Play, Radar, Globe2, Wallet } from 'lucide-react';
+import { Plus, Minus, RotateCcw } from 'lucide-react';
 
-const MODES = [
-  { id: 'Scholarship Count', icon: Globe2, label: 'Scholarship Count' },
-  { id: 'Deadline Radar', icon: Radar, label: 'Deadline Radar' },
-  { id: 'Funding Surplus', icon: Wallet, label: 'Funding Surplus' },
+const PRESETS = [
+  { label: 'Fully Funded', apply: { funding: 'Fully Funded' }, focus: { lat: 30, lng: 10, altitude: 2.1 } },
+  { label: 'No IELTS', apply: { ieltsWaiver: true }, focus: { lat: 45, lng: 15, altitude: 1.9 } },
+  { label: 'Closing Soon', apply: { deadline: 'Closing Soon', mode: 'Deadline Radar' }, focus: { lat: 20, lng: 0, altitude: 2.2 } },
+  { label: 'Europe', apply: { field: 'All' }, focus: { lat: 50, lng: 10, altitude: 1.7 } },
 ];
 
-export default function GlobeControls({ autoSpin, onToggleSpin, onResetCamera, mode, onModeChange }) {
+export default function GlobeControls({ onResetCamera, onPreset }) {
+  const zoom = (dir) => {
+    // Access globe via DOM - controlled through App's ref; we use custom events as simple bridge
+    window.dispatchEvent(new CustomEvent('sg-zoom', { detail: dir }));
+  };
+
   return (
-    <div className="absolute bottom-4 left-3 md:left-4 z-20 flex flex-col gap-2 max-w-[calc(100vw-1.5rem)]">
-      <div className="panel rounded-xl p-1.5 flex flex-wrap gap-1.5">
-        {MODES.map(({ id, icon: Icon, label }) => (
+    <div className="absolute bottom-4 left-3 md:left-4 right-3 md:right-auto z-20 flex flex-col sm:flex-row items-start sm:items-center gap-2 pointer-events-none">
+      <div className="hud-pill rounded-full px-1.5 py-1.5 flex items-center gap-1 pointer-events-auto overflow-x-auto max-w-full">
+        {PRESETS.map((p) => (
           <button
-            key={id}
-            onClick={() => onModeChange(id)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[44px] rounded-lg text-xs border transition ${mode === id ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-transparent text-slate-600 hover:bg-slate-50 hover:border-slate-200'}`}
-            title={label}
+            key={p.label}
+            onClick={() => onPreset(p)}
+            className="px-3 py-1.5 rounded-full text-xs text-slate-600 hover:text-slate-900 hover:bg-white/70 whitespace-nowrap transition"
           >
-            <Icon size={14} />
-            <span className="hidden sm:inline">{label}</span>
+            {p.label}
           </button>
         ))}
       </div>
-      <div className="panel rounded-xl p-1.5 flex gap-1.5 w-fit">
-        <button onClick={onToggleSpin} className="inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[44px] rounded-lg text-xs text-slate-700 hover:bg-slate-50">
-          {autoSpin ? <Pause size={14} /> : <Play size={14} />} Auto-spin: {autoSpin ? 'On' : 'Off'}
-        </button>
-        <button onClick={onResetCamera} className="inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[44px] rounded-lg text-xs text-slate-700 hover:bg-slate-50">
-          <RotateCcw size={14} /> Reset camera
-        </button>
+      <div className="hud-pill rounded-full px-1 py-1 flex items-center gap-0.5 pointer-events-auto">
+        <button onClick={() => zoom(-1)} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/70" aria-label="Zoom in"><Plus size={14} /></button>
+        <button onClick={() => zoom(1)} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/70" aria-label="Zoom out"><Minus size={14} /></button>
+        <div className="w-px h-4 bg-slate-200 mx-0.5" />
+        <button onClick={onResetCamera} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-white/70" aria-label="Reset view"><RotateCcw size={13} /></button>
       </div>
     </div>
   );

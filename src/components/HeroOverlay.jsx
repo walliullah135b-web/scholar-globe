@@ -1,67 +1,54 @@
-import { ArrowRight, X, Globe2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { COUNTRIES } from '../data/countries';
 
-const PRESETS = [
-  { id: 'funded-2027', title: 'Fully Funded 2027 Awards', apply: { funding: 'Fully Funded' }, focus: { lat: 30, lng: 10, altitude: 2.1 } },
-  { id: 'no-ielts-europe', title: 'No-IELTS European Programs', apply: { ieltsWaiver: true }, focus: { lat: 50, lng: 12, altitude: 1.75 } },
-  { id: 'stem', title: 'STEM & CS Scholarships', apply: { field: 'STEM & CS' }, focus: { lat: 25, lng: 20, altitude: 2.15 } },
-  { id: 'closing-soon', title: 'Closing Soon (<30 Days)', apply: { deadline: 'Closing Soon', mode: 'Deadline Radar' }, focus: { lat: 20, lng: 0, altitude: 2.2 } },
-];
+const DEGREES = ["Bachelor's", "Master's", 'PhD'];
 
-export default function HeroOverlay({ open, onClose, onPreset, profile, onProfileChange }) {
+export default function HeroOverlay({ open, onClose, profile, onProfileChange }) {
   if (!open) return null;
   return (
-    <div className="absolute inset-0 z-[35] flex items-center justify-center p-4 md:p-6">
-      <div className="absolute inset-0 bg-slate-900/10" onClick={onClose} />
-      <div className="relative w-full max-w-3xl panel rounded-3xl overflow-hidden animate-slide-up">
-        <button onClick={onClose} className="absolute top-4 right-4 z-10 p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Close">
-          <X size={18} />
-        </button>
+    <div className="absolute bottom-6 left-4 md:left-6 z-[35] pointer-events-none animate-slide-up">
+      <div className="hud-pill rounded-3xl p-5 md:p-6 max-w-[380px] pointer-events-auto">
+        <div className="text-[11px] uppercase tracking-[0.16em] text-slate-400 mb-2">Scholar Globe</div>
+        <h1 className="text-xl md:text-[22px] font-semibold tracking-tight text-slate-900 leading-snug">
+          Explore global scholarships in real time.
+        </h1>
+        <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+          Track opportunities, eligibility, and deadlines across the world.
+        </p>
 
-        <div className="p-6 md:p-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-medium mb-4">
-            <Globe2 size={14} /> Scholarship discovery
-          </div>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 leading-tight">
-            Find scholarships that fit your profile.
-          </h1>
-          <p className="mt-3 text-slate-600 text-sm md:text-base max-w-2xl leading-relaxed">
-            Explore global opportunities on an interactive map, filter by what matters, and quickly see eligibility based on your home country.
-          </p>
+        <div className="mt-5 space-y-3">
+          <label className="block">
+            <div className="text-xs text-slate-500 mb-1.5">Where are you applying from?</div>
+            <select
+              value={profile.homeCountry || ''}
+              onChange={(e) => onProfileChange({ ...profile, homeCountry: e.target.value })}
+              className="w-full bg-white/80 border border-slate-200/80 rounded-xl px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-400 transition"
+            >
+              <option value="">Select home country...</option>
+              {Object.entries(COUNTRIES).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([code, c]) => (
+                <option key={code} value={code}>{c.flag} {c.name}</option>
+              ))}
+            </select>
+          </label>
 
-          <div className="mt-6 grid md:grid-cols-[1fr_auto] gap-3 items-end">
-            <label className="block">
-              <div className="text-sm text-slate-700 mb-1.5">Your home country</div>
-              <select
-                value={profile.homeCountry || ''}
-                onChange={(e) => onProfileChange({ ...profile, homeCountry: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="">Select country...</option>
-                {Object.entries(COUNTRIES).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([code, c]) => (
-                  <option key={code} value={code}>{c.flag} {c.name}</option>
-                ))}
-              </select>
-            </label>
-            <button onClick={onClose} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-blue-700 text-white font-medium hover:bg-blue-800 shadow-sm">
-              Explore Scholarships <ArrowRight size={16} />
-            </button>
-          </div>
-
-          <div className="mt-6">
-            <div className="text-xs uppercase tracking-[0.14em] text-slate-400 mb-2.5">Quick start</div>
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+          <div>
+            <div className="text-xs text-slate-500 mb-1.5">Degree level</div>
+            <div className="flex gap-1.5">
+              {DEGREES.map((d) => (
                 <button
-                  key={p.id}
-                  onClick={() => onPreset(p)}
-                  className="px-3 py-2 min-h-[44px] rounded-full bg-white border border-slate-200 text-sm text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                  key={d}
+                  onClick={() => onProfileChange({ ...profile, degree: profile.degree === d ? '' : d })}
+                  className={`flex-1 px-2 py-2 rounded-lg text-xs font-medium border transition ${profile.degree === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-white/60 text-slate-600 border-slate-200 hover:border-slate-300'}`}
                 >
-                  {p.title}
+                  {d}
                 </button>
               ))}
             </div>
           </div>
+
+          <button onClick={onClose} className="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            Launch Globe <ArrowRight size={15} />
+          </button>
         </div>
       </div>
     </div>
